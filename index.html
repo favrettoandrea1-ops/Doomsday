@@ -110,7 +110,8 @@
           <option value="2026-12-14">14 Dic 2026 (Giorno 1)</option>
           <option value="2026-12-16">16 Dic 2026 (Giorno 3)</option>
           <option value="2026-12-20">20 Dic 2026 (Giorno 7)</option>
-          <option value="2026-12-25">25 Dic 2026 (Giorno 12)</option>
+          <option value="2026-12-25">25 Dic 2026 • 15:00 (Giorno 12)</option>
+          <option value="2026-12-25T21:05">25 Dic 2026 • 21:05 (Proclamazione)</option>
         </select>
       </div>
       <button type="button" id="test-reset-btn" class="test-bar__reset">
@@ -254,6 +255,11 @@
           <button type="button" id="refresh-leaderboard-btn" class="btn btn--ghost btn--sm">
             Aggiorna
           </button>
+        </div>
+
+        <div id="proclamation-countdown" class="proclamation-countdown metal-panel" aria-live="polite">
+          <span class="proclamation-countdown__label">⏳ Proclamazione ufficiale del vincitore: 25 Dicembre ore 21:00</span>
+          <strong id="proclamation-countdown-timer" class="proclamation-countdown__timer">—</strong>
         </div>
 
         <div id="winner-banner" class="winner-banner metal-panel hidden" aria-live="polite">

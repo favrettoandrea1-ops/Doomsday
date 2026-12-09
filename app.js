@@ -208,6 +208,9 @@
   const TODAY_MAX_SPEED_BONUS = 20;
   const RECOVERY_FIXED_POINTS = 50;
   const AI_PENALTY_POINTS = 10;
+  // Proclamazione ufficiale del vincitore e chiusura risposte: 25 Dicembre 2026 ore 21:00 (ora italiana)
+  const WINNER_REVEAL_ISO = "2026-12-25T21:00:00+01:00";
+  const WINNER_REVEAL_TIME = new Date(WINNER_REVEAL_ISO).getTime();
 
   const STORAGE_KEYS = {
     NICKNAME: "doomsday_quiz_nickname",
@@ -231,7 +234,9 @@
     supabaseReady: false,
     realtimeChannel: null,
     leaderboard: [],
-    toastTimeout: null
+    toastTimeout: null,
+    revealCountdownInterval: null,
+    autoOpenedWinnerForSession: false
   };
 
   // =========================================================================
@@ -261,6 +266,8 @@
     refreshLeaderboardBtn: document.getElementById("refresh-leaderboard-btn"),
     leaderboardStatus: document.getElementById("leaderboard-status"),
     leaderboardList: document.getElementById("leaderboard-list"),
+    proclamationCountdown: document.getElementById("proclamation-countdown"),
+    proclamationCountdownTimer: document.getElementById("proclamation-countdown-timer"),
     winnerBanner: document.getElementById("winner-banner"),
     winnerBannerName: document.getElementById("winner-banner-name"),
     winnerBannerScore: document.getElementById("winner-banner-score"),
@@ -297,15 +304,42 @@
   // =========================================================================
   // Utility Date & Formattazione
   // =========================================================================
+  function getEffectiveNow() {
+    if (state.simulatedDate) {
+      if (state.simulatedDate.includes("T")) {
+        return new Date(`${state.simulatedDate}:00+01:00`);
+      }
+      return new Date(`${state.simulatedDate}T15:00:00+01:00`);
+    }
+    return new Date();
+  }
+
   function getTodayLocalISO() {
     if (state.simulatedDate) {
-      return state.simulatedDate;
+      return state.simulatedDate.slice(0, 10);
     }
     const now = new Date();
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, "0");
     const day = String(now.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
+  }
+
+  function isProclamationTimeReached() {
+    return getEffectiveNow().getTime() >= WINNER_REVEAL_TIME;
+  }
+
+  function formatCountdownMs(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const days = Math.floor(totalSec / 86400);
+    const hours = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    if (days > 0) {
+      return `Mancano ${days}g ${pad(hours)}h ${pad(mins)}m ${pad(secs)}s`;
+    }
+    return `Mancano ${pad(hours)}h ${pad(mins)}m ${pad(secs)}s`;
   }
 
   function formatItalianDate(isoDate, includeYear = false) {
@@ -604,14 +638,19 @@
     dom.playerNickname.textContent = state.nickname;
     dom.statPoints.textContent = String(state.totalPoints);
     dom.statCompleted.textContent = `${completedCount} / ${QUESTIONS.length}`;
-    dom.statToday.textContent = state.simulatedDate
-      ? `${formatItalianDate(today, false)} (Test)`
-      : formatItalianDate(today, false);
+    if (state.simulatedDate) {
+      dom.statToday.textContent = state.simulatedDate.includes("T")
+        ? `${formatItalianDate(today, false)} 21:05`
+        : `${formatItalianDate(today, false)} (Test)`;
+    } else {
+      dom.statToday.textContent = formatItalianDate(today, false);
+    }
     dom.progressFill.style.width = `${progressPct}%`;
   }
 
   function renderCalendar() {
     const today = getTodayLocalISO();
+    const quizClosed = isProclamationTimeReached();
     dom.calendarGrid.innerHTML = "";
 
     QUESTIONS.forEach((q) => {
@@ -637,6 +676,12 @@
         pillClass = "pill--done";
         pillLabel = hist ? `+${hist.pointsEarned} pt` : "Completato";
         metaText = "Tocca per rivedere spiegazione";
+      } else if (quizClosed) {
+        stateClass = "day-card--locked";
+        icon = "🏁";
+        pillClass = "pill--locked";
+        pillLabel = "Quiz concluso";
+        metaText = "Risposte chiuse alle 21:00 del 25 Dic";
       } else if (isToday) {
         stateClass = "day-card--today";
         icon = "⚡";
@@ -686,6 +731,10 @@
       card.append(topRow, dateDiv, badgeSpan, metaDiv);
 
       card.addEventListener("click", () => {
+        if (!isCompleted && quizClosed) {
+          showToast("🏁 Il quiz si è chiuso il 25 Dicembre alle 21:00! Guarda il vincitore in Classifica.");
+          return;
+        }
         if (isFuture && !isCompleted) {
           showToast(`🔒 Domanda bloccata! Si sblocca il ${formatItalianDate(q.unlockDate, true)}.`);
           return;
@@ -745,8 +794,37 @@
   }
 
   function isQuizFinished() {
-    const lastDayDate = QUESTIONS[QUESTIONS.length - 1].unlockDate;
-    return getTodayLocalISO() >= lastDayDate && state.leaderboard.length > 0;
+    return isProclamationTimeReached() && state.leaderboard.length > 0;
+  }
+
+  function updateRevealCountdownUI() {
+    if (!dom.proclamationCountdown || !dom.proclamationCountdownTimer) return;
+    const remaining = WINNER_REVEAL_TIME - getEffectiveNow().getTime();
+    if (remaining <= 0) {
+      dom.proclamationCountdown.classList.add("hidden");
+      return;
+    }
+    dom.proclamationCountdown.classList.remove("hidden");
+    dom.proclamationCountdownTimer.textContent = formatCountdownMs(remaining);
+  }
+
+  function startRevealCountdownTicker() {
+    if (state.revealCountdownInterval) {
+      clearInterval(state.revealCountdownInterval);
+    }
+    updateRevealCountdownUI();
+    state.revealCountdownInterval = setInterval(() => {
+      const remaining = WINNER_REVEAL_TIME - getEffectiveNow().getTime();
+      if (remaining <= 0) {
+        if (dom.proclamationCountdown) dom.proclamationCountdown.classList.add("hidden");
+        if (state.leaderboard.length > 0 && dom.winnerBanner && dom.winnerBanner.classList.contains("hidden")) {
+          renderCalendar();
+          renderWinnerProclamation();
+        }
+      } else {
+        updateRevealCountdownUI();
+      }
+    }, 1000);
   }
 
   function buildPodiumRunnersUp(container) {
@@ -783,6 +861,8 @@
   function renderWinnerProclamation() {
     if (!dom.winnerBanner) return;
 
+    updateRevealCountdownUI();
+
     if (!isQuizFinished()) {
       dom.winnerBanner.classList.add("hidden");
       return;
@@ -801,6 +881,11 @@
       dom.winnerModalName.textContent = champion.nickname;
       dom.winnerModalScore.textContent = `${champPts} punti • ${champDays} / ${QUESTIONS.length} giorni`;
       buildPodiumRunnersUp(dom.winnerModalPodium);
+    }
+
+    if (!state.autoOpenedWinnerForSession && !dom.appShell.classList.contains("hidden")) {
+      state.autoOpenedWinnerForSession = true;
+      openWinnerModal();
     }
   }
 
@@ -1183,8 +1268,12 @@
     state.shuffledOptionOrder = null;
     state.aiPenaltyTriggered = false;
 
-    if (finishedFinalDay && isQuizFinished()) {
-      openWinnerModal();
+    if (finishedFinalDay) {
+      if (isQuizFinished()) {
+        openWinnerModal();
+      } else {
+        showToast("🎄 Giorno 12 completato! La proclamazione ufficiale del vincitore sarà alle 21:00!");
+      }
     }
   }
 
@@ -1210,6 +1299,7 @@
   // =========================================================================
   function handleTestDateChange(selectedDate) {
     state.simulatedDate = selectedDate || "";
+    state.autoOpenedWinnerForSession = false;
 
     if (!dom.quizModal.classList.contains("hidden")) {
       clearActiveTimer();
@@ -1218,12 +1308,19 @@
       closeQuizModal();
     }
 
+    if (dom.winnerModal && !dom.winnerModal.classList.contains("hidden")) {
+      closeWinnerModal();
+    }
+
     renderHeader();
     renderCalendar();
     renderWinnerProclamation();
 
     if (state.simulatedDate) {
-      showToast(`Modalità Test: data simulata ${formatItalianDate(state.simulatedDate, true)}`);
+      const label = state.simulatedDate.includes("T")
+        ? `${formatItalianDate(state.simulatedDate.slice(0, 10), true)} ore ${state.simulatedDate.split("T")[1]}`
+        : formatItalianDate(state.simulatedDate, true);
+      showToast(`Modalità Test: ${label}`);
     } else {
       showToast("Modalità Test: ripristinata la data odierna reale");
     }
@@ -1313,6 +1410,7 @@
     renderHeader();
     renderCalendar();
     await fetchLeaderboard();
+    startRevealCountdownTicker();
     subscribeLeaderboardRealtime();
   }
 

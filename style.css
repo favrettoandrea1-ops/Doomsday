@@ -1180,6 +1180,30 @@ h3 {
   filter: brightness(1.07);
 }
 
+.proclamation-countdown {
+  padding: 12px 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border-color: rgba(180, 240, 125, 0.32);
+}
+
+.proclamation-countdown__label {
+  font-size: 0.82rem;
+  color: var(--metal-light);
+}
+
+.proclamation-countdown__timer {
+  font-family: var(--font-scifi);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--doom-emerald-bright);
+  text-shadow: 0 0 10px rgba(107, 196, 77, 0.4);
+}
+
 .winner-banner {
   padding: 18px 14px;
   text-align: center;
