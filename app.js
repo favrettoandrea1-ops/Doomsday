@@ -544,7 +544,12 @@
       renderLeaderboard();
     } catch (err) {
       console.warn("Errore caricamento classifica Supabase:", err);
-      dom.leaderboardStatus.textContent = "Errore caricamento classifica online";
+      const profiles = readLocalProfiles();
+      state.leaderboard = Object.values(profiles).sort(
+        (a, b) => (Number(b.total_points) || 0) - (Number(a.total_points) || 0)
+      );
+      dom.leaderboardStatus.textContent =
+        "Fallback classifica locale (abilita permessi GRANT/RLS su Supabase per la versione online)";
       renderLeaderboard();
     }
   }
