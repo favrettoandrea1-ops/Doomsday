@@ -2,11 +2,59 @@
   "use strict";
 
   // =========================================================================
-  // 12 Domande Ufficiali - Road to Avengers: Doomsday (14-25 Dicembre 2026)
+  // 15 Domande Ufficiali - Road to Avengers: Doomsday (11-25 Dicembre 2026)
   // =========================================================================
   const QUESTIONS = [
     {
       day: 1,
+      unlockDate: "2026-12-11",
+      question:
+        "Durante il Furto del Tempo in Avengers: Endgame, Steve Rogers e Tony Stark viaggiano indietro nel tempo fino al 1970 per recuperare il Tesseract e le Particelle Pym. In quale giorno e mese esatto del 1970 atterrano a Camp Lehigh nel New Jersey?",
+      options: [
+        "7 aprile 1970",
+        "4 luglio 1970",
+        "16 dicembre 1970",
+        "28 agosto 1970",
+        "10 maggio 1970"
+      ],
+      correctIndex: 0,
+      explanation:
+        "Il display sul polso di Tony Stark mostra la data 04-07-1970 (formato americano mese/giorno: 7 aprile 1970)."
+    },
+    {
+      day: 2,
+      unlockDate: "2026-12-12",
+      question:
+        "Nel 2014 alternativo su Morag, Nebula viene catturata dalla nave Santuario II di Thanos e i suoi ricordi si sincronizzano tramite la rete neurale con quelli della Nebula del 2023. Quale codice di sistema/rete viene mostrato sullo schermo olografico mentre la memoria della Nebula del 2023 inizia a proiettare gli eventi futuri?",
+      options: [
+        "Conflitto di rete - Sincronizzazione memoria compartimentata",
+        "Errore protocollo Thanos-Prime 838",
+        "Sovraccarico sinaptico del Regno Quantico",
+        "Accesso non autorizzato alla rete Kree",
+        "Interferenza temporale della TVA rilevata"
+      ],
+      correctIndex: 0,
+      explanation:
+        "Le due Nebula condividono lo stesso identico impianto cibernetico e la rete neurale entra in conflitto sincronizzando automaticamente i file di memoria."
+    },
+    {
+      day: 3,
+      unlockDate: "2026-12-13",
+      question:
+        "Prima di partire per il Furto del Tempo, Scott Lang spiega che hanno abbastanza Particelle Pym per un viaggio di andata e ritorno a testa più due viaggi di prova. Per quale motivo Clint Barton viene scelto per effettuare il primo e unico viaggio di prova nel Regno Quantico?",
+      options: [
+        "Perché aveva già subito effetti collaterali dal Regno Quantico",
+        "Perché a differenza degli altri aveva perso tutta la sua famiglia nel Blip e non aveva più nulla da perdere",
+        "Perché era l'unico abbastanza leggero per la tuta prototipo di Tony Stark",
+        "Perché conosceva già le coordinate spaziali di Morag e Vormir",
+        "Perché Bruce Banner temeva che i raggi gamma alterassero il flusso temporale"
+      ],
+      correctIndex: 1,
+      explanation:
+        "Clint si offre volontario subito dopo che Natasha lo rintraccia a Tokyo: avendo perso moglie e figli nel Blip, non ha paura di rischiare la vita nel test."
+    },
+    {
+      day: 4,
       unlockDate: "2026-12-14",
       question:
         "In Doctor Strange nel Multiverso della Follia, Reed Richards (Terra-838) spiega cos'è un'Incursione. Secondo le sue esatte parole, cosa provoca la collisione fatale tra due universi?",
@@ -22,7 +70,7 @@
         "Reed spiega che più grande è l'impronta lasciata nell'universo visitato, maggiore è il rischio che i confini tra le due realtà collassino."
     },
     {
-      day: 2,
+      day: 5,
       unlockDate: "2026-12-15",
       question:
         "In The Fantastic Four: First Steps, la squadra opera in una realtà retro-futuristica separata dalla linea temporale principale Terra-616. Quale numero ufficiale ha ricevuto l'universo dei Fantastici Quattro nel canone Marvel Studios?",
@@ -38,7 +86,7 @@
         "Terra-828, omaggio alla data di nascita del co-creatore Jack Kirby (28 agosto / 8-28)."
     },
     {
-      day: 3,
+      day: 6,
       unlockDate: "2026-12-16",
       question:
         "In Deadpool & Wolverine, Mr. Paradox vuole accelerare la distruzione di Terra-10005 senza aspettare migliaia di anni dopo la morte del suo 'Essere Ancora' (Logan). Come si chiama il macchinario alimentato da materia e antimateria che usa per polverizzare la linea temporale?",
@@ -54,7 +102,7 @@
         "Il Time Ripper, progettato per distruggere istantaneamente intere linee temporali."
     },
     {
-      day: 4,
+      day: 7,
       unlockDate: "2026-12-17",
       question:
         "Alla fine di The Marvels, Monica Rambeau si risveglia in un'infermeria di un universo parallelo accanto a Binary e al Dottor Hank McCoy (Bestia). Quale dettaglio rivela Bestia sul professor Charles Xavier in quella scena?",
@@ -70,7 +118,7 @@
         "Bestia dichiara testualmente: 'Charles ha chiesto un aggiornamento... da una realtà parallela alla nostra. L'ha designata 616'."
     },
     {
-      day: 5,
+      day: 8,
       unlockDate: "2026-12-18",
       question:
         "Dopo anni di ipotesi su Oscorp o il Baxter Building, in Thunderbolts* viene finalmente confermato chi ha acquistato la ex Avengers Tower da Tony Stark in Spider-Man: Homecoming. Chi è il proprietario?",
@@ -86,7 +134,7 @@
         "Valentina Allegra de Fontaine l'ha acquistata tramite OXE Group, trasformandola nella Watchtower."
     },
     {
-      day: 6,
+      day: 9,
       unlockDate: "2026-12-19",
       question:
         "In Captain America: Brave New World, da dove viene estratto per la prima volta nell'MCU il prezioso Adamantio, scatenando una crisi geopolitica internazionale?",
@@ -102,7 +150,7 @@
         "L'Adamantio viene scoperto all'interno del corpo pietrificato del Celestiale Tiamut, emerso nell'Oceano Indiano in Eternals."
     },
     {
-      day: 7,
+      day: 10,
       unlockDate: "2026-12-20",
       question:
         "Quando Doctor Strange affronta Sinister Strange nel Sanctum Sanctorum di un universo devastato da un'Incursione, i due combattono lanciandosi note musicali fisiche. Quali due composizioni classiche si scontrano in quella scena?",
@@ -118,7 +166,7 @@
         "Sinister Strange usa la Toccata e fuga in re minore di Bach, mentre Doctor Strange risponde con la Quinta Sinfonia di Beethoven."
     },
     {
-      day: 8,
+      day: 11,
       unlockDate: "2026-12-21",
       question:
         "Nell'episodio finale della seconda stagione di Loki, dopo aver distrutto il Telaio Temporale della TVA che non riusciva a contenere l'espansione del Multiverso, cosa fa Loki per salvare tutte le linee temporali?",
@@ -134,7 +182,7 @@
         "Loki diventa il nuovo custode eterno del Multiverso, tenendo insieme le linee temporali a forma di Yggdrasil."
     },
     {
-      day: 9,
+      day: 12,
       unlockDate: "2026-12-22",
       question:
         "Nella scena mid-credits di Shang-Chi e la Leggenda dei Dieci Anelli, Wong, Bruce Banner e Carol Danvers analizzano i Dieci Anelli. Cosa scoprono di inquietante riguardo ai manufatti?",
@@ -150,7 +198,7 @@
         "Banner scopre che gli Anelli sono molto più antichi di mille anni e agiscono come un faro che invia un segnale verso l'ignoto."
     },
     {
-      day: 10,
+      day: 13,
       unlockDate: "2026-12-23",
       question:
         "Nel flashback mostrato dagli Illuminati su Terra-838 in Multiverse of Madness, perché Black Bolt giustizia il loro Stephen Strange su Titano subito dopo la sconfitta di Thanos?",
@@ -166,7 +214,7 @@
         "Il dreamwalking prolungato di Strange-838 ha provocato un'Incursione che ha annientato un'intera realtà parallela."
     },
     {
-      day: 11,
+      day: 14,
       unlockDate: "2026-12-24",
       question:
         "Sul palco del San Diego Comic-Con 2024, come è stato presentato ufficialmente Robert Downey Jr. prima di togliersi la maschera e rivelarsi come il nuovo Victor von Doom di Avengers: Doomsday?",
@@ -182,7 +230,7 @@
         "È apparso al centro di una schiera di figure incappucciate vestite di verde con la celebre maschera metallica di Doom."
     },
     {
-      day: 12,
+      day: 15,
       unlockDate: "2026-12-25",
       question:
         "Alla fine del film Thunderbolts*, Valentina Allegra de Fontaine organizza una conferenza stampa a sorpresa per presentare ufficialmente la squadra al mondo. Con quale nome viene rivelato il significato dell'asterisco nel titolo?",
@@ -1315,7 +1363,7 @@
       if (isQuizFinished()) {
         openWinnerModal();
       } else {
-        showToast("🎄 Giorno 12 completato! La proclamazione ufficiale del vincitore sarà alle 21:00!");
+        showToast("🎄 Giorno 15 completato! La proclamazione ufficiale del vincitore sarà alle 21:00!");
       }
     }
   }

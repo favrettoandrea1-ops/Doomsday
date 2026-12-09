@@ -846,12 +846,17 @@ h3 {
 }
 
 /* ==========================================================================
-   12-Day Calendar Grid (Forged Armor Plates)
+   15-Day Calendar Grid (Forged Armor Plates)
    ========================================================================== */
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
+}
+
+/* Su smartphone (2 colonne), il 15° giorno (25 Dicembre) fa da gran finale a tutta larghezza */
+.calendar-grid .day-card:last-child {
+  grid-column: 1 / -1;
 }
 
 .day-card {
@@ -1731,6 +1736,10 @@ h3 {
     gap: 12px;
   }
 
+  .calendar-grid .day-card:last-child {
+    grid-column: auto;
+  }
+
   .modal-backdrop {
     align-items: center;
   }
@@ -1759,7 +1768,8 @@ h3 {
     padding: 16px 20px 20px;
   }
 
+  /* 3x5 perfetto per 15 giorni */
   .calendar-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
 }
