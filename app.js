@@ -477,10 +477,18 @@
   async function upsertScoreToSupabase() {
     if (!state.supabaseReady || !state.nickname) return;
 
+    const dayNumbers = state.completedDays
+      .map((dateStr) => {
+        const q = QUESTIONS.find((item) => item.unlockDate === dateStr);
+        return q ? q.day : null;
+      })
+      .filter((n) => n !== null)
+      .sort((a, b) => a - b);
+
     const payload = {
       nickname: state.nickname,
       total_points: state.totalPoints,
-      completed_days: state.completedDays,
+      completed_days: dayNumbers,
       updated_at: new Date().toISOString()
     };
 
@@ -489,23 +497,16 @@
         .from("scores")
         .upsert(payload, { onConflict: "nickname" });
 
-      // Fallback se la colonna completed_days su Supabase fosse integer[] o integer
+      // Fallback se la colonna completed_days fosse integer singolo o text[]/jsonb
       if (error && /invalid input syntax|type|malformed/i.test(error.message || "")) {
-        const dayNumbers = state.completedDays
-          .map((dateStr) => {
-            const q = QUESTIONS.find((item) => item.unlockDate === dateStr);
-            return q ? q.day : null;
-          })
-          .filter((n) => n !== null);
-
-        const retryArray = await state.supabase
+        const retryCount = await state.supabase
           .from("scores")
-          .upsert({ ...payload, completed_days: dayNumbers }, { onConflict: "nickname" });
+          .upsert({ ...payload, completed_days: dayNumbers.length }, { onConflict: "nickname" });
 
-        if (retryArray.error) {
+        if (retryCount.error) {
           await state.supabase
             .from("scores")
-            .upsert({ ...payload, completed_days: dayNumbers.length }, { onConflict: "nickname" });
+            .upsert({ ...payload, completed_days: state.completedDays }, { onConflict: "nickname" });
         }
         error = null;
       }
