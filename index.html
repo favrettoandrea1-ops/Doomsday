@@ -8,7 +8,7 @@
   <title>Road to Avengers: Doomsday - Quiz MCU</title>
   <meta
     name="description"
-    content="Sfida il calendario dell'Avvento MCU in 12 giorni verso Avengers: Doomsday! Rispondi ogni giorno entro 20 secondi, scala la classifica in tempo reale e condividi il tuo punteggio."
+    content="Sfida il calendario dell'Avvento MCU in 12 giorni verso Avengers: Doomsday! Rispondi ogni giorno entro 60 secondi (bonus velocità nei primi 20s), scala la classifica in tempo reale e condividi il tuo punteggio."
   />
 
   <!-- Open Graph / WhatsApp Preview -->
@@ -26,7 +26,7 @@
   <meta name="twitter:title" content="Road to Avengers: Doomsday - Quiz MCU" />
   <meta
     name="twitter:description"
-    content="12 giorni di domande MCU verso Avengers: Doomsday. Riuscirai a battere il timer da 20 secondi?"
+    content="12 giorni di domande MCU verso Avengers: Doomsday. Riuscirai a conquistare il bonus velocità nei primi 20 secondi?"
   />
   <meta name="twitter:image" content="https://favrettoandrea1-ops.github.io/Doomsday/assets/doom-hero.webp" />
 
@@ -92,7 +92,7 @@
         </form>
 
         <div class="rules-mini">
-          <div><strong>Oggi:</strong> 20s timer • 100 pt + fino a 20 pt bonus</div>
+          <div><strong>Oggi:</strong> 60s timer • 100 pt (+ fino a 20 pt entro i primi 20s)</div>
           <div><strong>Recupero:</strong> senza timer • 50 pt fissi</div>
         </div>
       </div>
@@ -101,25 +101,6 @@
 
   <!-- Main Application Shell -->
   <div id="app-shell" class="app-shell hidden">
-    <!-- Discreet Test Mode Bar -->
-    <aside class="test-bar" aria-label="Modalità Test">
-      <div class="test-bar__left">
-        <span class="test-bar__badge">Modalità Test</span>
-        <label for="test-date-select" class="sr-only">Simula data odierna</label>
-        <select id="test-date-select" class="test-bar__select" title="Simula la data odierna">
-          <option value="">Oggi reale</option>
-          <option value="2026-12-14">14 Dic 2026 (Giorno 1)</option>
-          <option value="2026-12-16">16 Dic 2026 (Giorno 3)</option>
-          <option value="2026-12-20">20 Dic 2026 (Giorno 7)</option>
-          <option value="2026-12-25">25 Dic 2026 • 15:00 (Giorno 12)</option>
-          <option value="2026-12-25T21:05">25 Dic 2026 • 21:05 (Proclamazione)</option>
-        </select>
-      </div>
-      <button type="button" id="test-reset-btn" class="test-bar__reset">
-        Reset punteggio test
-      </button>
-    </aside>
-
     <header class="top-header metal-panel">
       <!-- Cinematic Doomsday Reveal Banner -->
       <div class="hero-banner">
@@ -301,8 +282,8 @@
       <!-- Mode & Timer Bar -->
       <div id="timer-container" class="timer-container hidden">
         <div class="timer-top">
-          <span class="timer-label">Timer Velocità (100 pt + bonus 20 pt)</span>
-          <strong id="timer-seconds" class="timer-value">20.0s</strong>
+          <span id="timer-label" class="timer-label">⚡ Bonus velocità attivo (+20 pt nei primi 20s)</span>
+          <strong id="timer-seconds" class="timer-value">60.0s</strong>
         </div>
         <div class="timer-bar-track">
           <div id="timer-bar-fill" class="timer-bar-fill" style="width: 100%"></div>

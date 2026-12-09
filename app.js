@@ -203,11 +203,13 @@
   // Costanti & Stato Applicazione
   // =========================================================================
   const OPTION_LETTERS = ["A", "B", "C", "D", "E"];
-  const TODAY_TIMER_SECONDS = 20;
+  const TODAY_TIMER_SECONDS = 60;
+  const TODAY_BONUS_WINDOW_SECONDS = 20;
   const TODAY_BASE_POINTS = 100;
   const TODAY_MAX_SPEED_BONUS = 20;
   const RECOVERY_FIXED_POINTS = 50;
   const AI_PENALTY_POINTS = 10;
+  const LEADERBOARD_POLL_MS = 20000;
   // Proclamazione ufficiale del vincitore e chiusura risposte: 25 Dicembre 2026 ore 21:00 (ora italiana)
   const WINNER_REVEAL_ISO = "2026-12-25T21:00:00+01:00";
   const WINNER_REVEAL_TIME = new Date(WINNER_REVEAL_ISO).getTime();
@@ -222,12 +224,12 @@
     totalPoints: 0,
     completedDays: [], // array di unlockDate ("YYYY-MM-DD")
     answersHistory: {}, // { [unlockDate]: { selectedIndex, correct, pointsEarned, mode } }
-    simulatedDate: "", // "" = oggi reale, oppure "YYYY-MM-DD" in Modalità Test
     activeQuestion: null,
     activeMode: null, // "today" | "past" | "review"
     shuffledOptionOrder: null, // array di indici originali [0..4] mescolati
     aiPenaltyTriggered: false,
     timerInterval: null,
+    timerStartedAt: 0,
     timerDeadline: 0,
     questionAnswered: false,
     supabase: null,
@@ -236,6 +238,7 @@
     leaderboard: [],
     toastTimeout: null,
     revealCountdownInterval: null,
+    leaderboardPollInterval: null,
     autoOpenedWinnerForSession: false
   };
 
@@ -245,8 +248,6 @@
   const dom = {
     authScreen: document.getElementById("auth-screen"),
     appShell: document.getElementById("app-shell"),
-    testDateSelect: document.getElementById("test-date-select"),
-    testResetBtn: document.getElementById("test-reset-btn"),
     nicknameForm: document.getElementById("nickname-form"),
     nicknameInput: document.getElementById("nickname-input"),
     nicknameError: document.getElementById("nickname-error"),
@@ -284,6 +285,7 @@
     quizModalTitle: document.getElementById("quiz-modal-title"),
     quizCloseBtn: document.getElementById("quiz-close-btn"),
     timerContainer: document.getElementById("timer-container"),
+    timerLabel: document.getElementById("timer-label"),
     timerSeconds: document.getElementById("timer-seconds"),
     timerBarFill: document.getElementById("timer-bar-fill"),
     recoveryBanner: document.getElementById("recovery-banner"),
@@ -304,19 +306,10 @@
   // Utility Date & Formattazione
   // =========================================================================
   function getEffectiveNow() {
-    if (state.simulatedDate) {
-      if (state.simulatedDate.includes("T")) {
-        return new Date(`${state.simulatedDate}:00+01:00`);
-      }
-      return new Date(`${state.simulatedDate}T15:00:00+01:00`);
-    }
     return new Date();
   }
 
   function getTodayLocalISO() {
-    if (state.simulatedDate) {
-      return state.simulatedDate.slice(0, 10);
-    }
     const now = new Date();
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, "0");
@@ -491,23 +484,28 @@
 
     if (state.supabaseReady) {
       try {
-        const { data, error } = await state.supabase
+        const { data: rows, error } = await state.supabase
           .from("scores")
           .select("nickname, total_points, completed_days, updated_at")
-          .eq("nickname", nickname)
-          .maybeSingle();
+          .ilike("nickname", nickname)
+          .limit(1);
+
+        const data = Array.isArray(rows) && rows.length ? rows[0] : null;
 
         if (error) {
           console.warn("Errore lettura profilo Supabase:", error.message);
         } else if (data) {
-          // Blocca il furto di nickname già creato da un altro dispositivo
-          if (!isReturningDeviceSession && !localData) {
+          // Blocca il furto di nickname già creato da un altro dispositivo (anche con maiuscole diverse)
+          const sameExistingNickname =
+            isReturningDeviceSession ||
+            (localData && localData.nickname.toLowerCase() === data.nickname.toLowerCase());
+          if (!sameExistingNickname) {
             return {
               ok: false,
               error: "Questo nickname è già stato scelto da un altro giocatore! Inserisci un altro nome."
             };
           }
-          state.nickname = nickname;
+          state.nickname = data.nickname;
           const remoteDays = normalizeCompletedDays(data.completed_days);
           state.completedDays = Array.from(
             new Set([...(localData ? normalizeCompletedDays(localData.completed_days) : []), ...remoteDays])
@@ -642,6 +640,21 @@
       .subscribe();
   }
 
+  function startLeaderboardPolling() {
+    if (state.leaderboardPollInterval) {
+      clearInterval(state.leaderboardPollInterval);
+    }
+    state.leaderboardPollInterval = setInterval(() => {
+      if (
+        !document.hidden &&
+        dom.tabLeaderboard &&
+        dom.tabLeaderboard.classList.contains("active")
+      ) {
+        fetchLeaderboard();
+      }
+    }, LEADERBOARD_POLL_MS);
+  }
+
   // =========================================================================
   // Rendering UI
   // =========================================================================
@@ -653,13 +666,7 @@
     dom.playerNickname.textContent = state.nickname;
     dom.statPoints.textContent = String(state.totalPoints);
     dom.statCompleted.textContent = `${completedCount} / ${QUESTIONS.length}`;
-    if (state.simulatedDate) {
-      dom.statToday.textContent = state.simulatedDate.includes("T")
-        ? `${formatItalianDate(today, false)} 21:05`
-        : `${formatItalianDate(today, false)} (Test)`;
-    } else {
-      dom.statToday.textContent = formatItalianDate(today, false);
-    }
+    dom.statToday.textContent = formatItalianDate(today, false);
     dom.progressFill.style.width = `${progressPct}%`;
   }
 
@@ -701,8 +708,8 @@
         stateClass = "day-card--today";
         icon = "⚡";
         pillClass = "pill--today";
-        pillLabel = "Oggi • 20s";
-        metaText = "100 pt + bonus velocità";
+        pillLabel = "Oggi • 60s";
+        metaText = "100 pt + bonus entro 20s";
       } else if (isPast) {
         stateClass = "day-card--past";
         icon = "🔓";
@@ -1099,6 +1106,17 @@
     document.body.style.overflow = "hidden";
   }
 
+  function computeSpeedBonusPoints(nowMs) {
+    const bonusWindowMs = TODAY_BONUS_WINDOW_SECONDS * 1000;
+    const elapsedMs = Math.max(0, nowMs - state.timerStartedAt);
+    if (elapsedMs > bonusWindowMs) return 0;
+    const bonusRemainingMs = Math.max(0, bonusWindowMs - elapsedMs);
+    return Math.min(
+      TODAY_MAX_SPEED_BONUS,
+      Math.max(0, Math.round((bonusRemainingMs / bonusWindowMs) * TODAY_MAX_SPEED_BONUS))
+    );
+  }
+
   function startTodayTimer(question) {
     const durationMs = TODAY_TIMER_SECONDS * 1000;
     const storageKey = getTimerStartKey(question.unlockDate);
@@ -1113,17 +1131,28 @@
       }
     }
 
+    state.timerStartedAt = startedAt;
     state.timerDeadline = startedAt + durationMs;
 
     const updateTick = () => {
-      const remainingMs = Math.max(0, state.timerDeadline - Date.now());
+      const nowMs = Date.now();
+      const remainingMs = Math.max(0, state.timerDeadline - nowMs);
       const remainingSec = remainingMs / 1000;
       const pct = Math.max(0, Math.min(100, (remainingMs / durationMs) * 100));
 
       dom.timerSeconds.textContent = `${remainingSec.toFixed(1)}s`;
       dom.timerBarFill.style.width = `${pct}%`;
 
-      const isDanger = remainingSec <= 5;
+      if (dom.timerLabel) {
+        const liveBonus = computeSpeedBonusPoints(nowMs);
+        if (liveBonus > 0) {
+          dom.timerLabel.textContent = `⚡ Bonus velocità attivo (+${liveBonus} pt entro i primi 20s)`;
+        } else {
+          dom.timerLabel.textContent = "⏱️ Tempo rimasto (100 pt base • bonus 20s terminato)";
+        }
+      }
+
+      const isDanger = remainingSec <= 10;
       dom.timerSeconds.classList.toggle("timer-value--danger", isDanger);
       dom.timerBarFill.classList.toggle("timer-bar-fill--danger", isDanger);
 
@@ -1157,11 +1186,7 @@
       if (isCheated) {
         pointsEarned = AI_PENALTY_POINTS;
       } else if (state.activeMode === "today") {
-        const remainingMs = Math.max(0, state.timerDeadline - Date.now());
-        bonusPoints = Math.min(
-          TODAY_MAX_SPEED_BONUS,
-          Math.max(0, Math.round((remainingMs / (TODAY_TIMER_SECONDS * 1000)) * TODAY_MAX_SPEED_BONUS))
-        );
+        bonusPoints = computeSpeedBonusPoints(Date.now());
         pointsEarned = TODAY_BASE_POINTS + bonusPoints;
       } else {
         pointsEarned = RECOVERY_FIXED_POINTS;
@@ -1251,7 +1276,10 @@
     } else if (isCorrect) {
       dom.feedbackVerdict.textContent = "Risposta esatta!";
       if (state.activeMode === "today") {
-        dom.feedbackPoints.textContent = `+${pointsEarned} pt (${TODAY_BASE_POINTS} base + ${bonusPoints} velocità)`;
+        dom.feedbackPoints.textContent =
+          bonusPoints > 0
+            ? `+${pointsEarned} pt (${TODAY_BASE_POINTS} base + ${bonusPoints} velocità)`
+            : `+${pointsEarned} pt (${TODAY_BASE_POINTS} base)`;
       } else {
         dom.feedbackPoints.textContent = `+${pointsEarned} pt (recupero)`;
       }
@@ -1307,73 +1335,6 @@
 
     const waUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
     window.open(waUrl, "_blank", "noopener,noreferrer");
-  }
-
-  // =========================================================================
-  // Modalità Test (Simulazione Data & Reset Locale)
-  // =========================================================================
-  function handleTestDateChange(selectedDate) {
-    state.simulatedDate = selectedDate || "";
-    state.autoOpenedWinnerForSession = false;
-
-    if (!dom.quizModal.classList.contains("hidden")) {
-      clearActiveTimer();
-      state.questionAnswered = true;
-      dom.quizCloseBtn.disabled = false;
-      closeQuizModal();
-    }
-
-    if (dom.winnerModal && !dom.winnerModal.classList.contains("hidden")) {
-      closeWinnerModal();
-    }
-
-    renderHeader();
-    renderCalendar();
-    renderWinnerProclamation();
-
-    if (state.simulatedDate) {
-      const label = state.simulatedDate.includes("T")
-        ? `${formatItalianDate(state.simulatedDate.slice(0, 10), true)} ore ${state.simulatedDate.split("T")[1]}`
-        : formatItalianDate(state.simulatedDate, true);
-      showToast(`Modalità Test: ${label}`);
-    } else {
-      showToast("Modalità Test: ripristinata la data odierna reale");
-    }
-  }
-
-  function handleTestReset() {
-    clearActiveTimer();
-    if (!dom.quizModal.classList.contains("hidden")) {
-      state.questionAnswered = true;
-      dom.quizCloseBtn.disabled = false;
-      closeQuizModal();
-    }
-
-    try {
-      const keysToRemove = [];
-      for (let i = 0; i < localStorage.length; i += 1) {
-        const key = localStorage.key(i);
-        if (key && (key.startsWith("doomsday_timer_") || key.startsWith("doomsday_ai_penalty_"))) {
-          keysToRemove.push(key);
-        }
-      }
-      keysToRemove.forEach((k) => localStorage.removeItem(k));
-      localStorage.removeItem(STORAGE_KEYS.PROFILES);
-    } catch {
-      // Ignora errori storage
-    }
-
-    state.totalPoints = 0;
-    state.completedDays = [];
-    state.answersHistory = {};
-
-    saveLocalProfile();
-    renderHeader();
-    renderCalendar();
-    if (!state.supabaseReady) {
-      fetchLeaderboard();
-    }
-    showToast("Dati locali e punteggio di test azzerati!");
   }
 
   // =========================================================================
@@ -1433,19 +1394,10 @@
     await fetchLeaderboard();
     startRevealCountdownTicker();
     subscribeLeaderboardRealtime();
+    startLeaderboardPolling();
   }
 
   function bindEvents() {
-    if (dom.testDateSelect) {
-      dom.testDateSelect.addEventListener("change", (e) => {
-        handleTestDateChange(e.target.value);
-      });
-    }
-
-    if (dom.testResetBtn) {
-      dom.testResetBtn.addEventListener("click", handleTestReset);
-    }
-
     dom.nicknameForm.addEventListener("submit", (e) => {
       e.preventDefault();
       enterAppWithNickname(dom.nicknameInput.value, false);
@@ -1504,14 +1456,14 @@
       }
     });
 
-    // Anti-cheat: rileva cambio app, cambio scheda o perdita focus durante una domanda attiva
+    // Anti-cheat: rileva uscita reale dall'app o cambio scheda (niente falsi allarmi da notifiche/batteria)
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
         handleAntiCheatViolation();
       }
     });
 
-    window.addEventListener("blur", () => {
+    window.addEventListener("pagehide", () => {
       handleAntiCheatViolation();
     });
 
