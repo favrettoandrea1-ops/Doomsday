@@ -1146,6 +1146,22 @@ h3 {
   color: var(--text-secondary);
 }
 
+.leaderboard-footer {
+  padding: 16px 14px;
+  text-align: center;
+  border-color: rgba(103, 240, 134, 0.32);
+}
+
+.leaderboard-greeting {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--metal-shine);
+  text-shadow: 0 0 12px rgba(57, 198, 91, 0.35);
+}
+
 /* ==========================================================================
    Quiz Modal
    ========================================================================== */

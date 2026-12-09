@@ -525,7 +525,9 @@
       state.leaderboard = Object.values(profiles).sort(
         (a, b) => (Number(b.total_points) || 0) - (Number(a.total_points) || 0)
       );
-      dom.leaderboardStatus.textContent = "Classifica locale (configura Supabase per la versione condivisa)";
+      if (dom.leaderboardStatus) {
+        dom.leaderboardStatus.textContent = "Classifica locale (configura Supabase per la versione condivisa)";
+      }
       renderLeaderboard();
       return;
     }
@@ -541,7 +543,9 @@
       if (error) throw error;
 
       state.leaderboard = Array.isArray(data) ? data : [];
-      dom.leaderboardStatus.textContent = "Classifica globale live • Ordinata per total_points";
+      if (dom.leaderboardStatus) {
+        dom.leaderboardStatus.textContent = "Classifica globale live • Ordinata per total_points";
+      }
       renderLeaderboard();
     } catch (err) {
       console.warn("Errore caricamento classifica Supabase:", err);
@@ -549,8 +553,10 @@
       state.leaderboard = Object.values(profiles).sort(
         (a, b) => (Number(b.total_points) || 0) - (Number(a.total_points) || 0)
       );
-      dom.leaderboardStatus.textContent =
-        "Fallback classifica locale (abilita permessi GRANT/RLS su Supabase per la versione online)";
+      if (dom.leaderboardStatus) {
+        dom.leaderboardStatus.textContent =
+          "Fallback classifica locale (abilita permessi GRANT/RLS su Supabase per la versione online)";
+      }
       renderLeaderboard();
     }
   }
