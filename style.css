@@ -1163,6 +1163,229 @@ h3 {
 }
 
 /* ==========================================================================
+   Winner Proclamation Banner & Full-Screen Celebration Modal
+   ========================================================================== */
+.btn--gold {
+  background: linear-gradient(180deg, #fde047 0%, #eab308 55%, #a16207 100%);
+  color: #1c1200;
+  border-color: rgba(254, 240, 138, 0.85);
+  box-shadow: 0 6px 20px rgba(234, 179, 8, 0.32);
+}
+
+.btn--gold:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+
+.winner-banner {
+  padding: 18px 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border-color: rgba(250, 204, 21, 0.55);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.18), transparent 62%),
+    radial-gradient(circle at 50% 100%, rgba(57, 198, 91, 0.18), transparent 62%),
+    rgba(13, 20, 14, 0.94);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.68),
+    0 0 24px rgba(250, 204, 21, 0.16),
+    inset 0 1px 0 rgba(254, 240, 138, 0.3);
+}
+
+.winner-eyebrow {
+  margin: 0;
+  font-family: var(--font-tech);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #fde047;
+}
+
+.winner-crown {
+  font-size: 1.85rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.6));
+}
+
+.winner-crown--lg {
+  font-size: 2.4rem;
+}
+
+.winner-name {
+  margin: 0;
+  font-family: var(--font-poster);
+  font-size: 2.1rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fef9c3 0%, #fde047 48%, #ca8a04 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(234, 179, 8, 0.45));
+}
+
+.winner-name--lg {
+  font-size: 2.55rem;
+}
+
+.winner-score {
+  margin: 0;
+  font-family: var(--font-tech);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--doom-emerald-bright);
+  letter-spacing: 0.06em;
+}
+
+.winner-podium-mini {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.podium-chip {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(5, 8, 5, 0.72);
+  border: 1px solid var(--metal-border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+}
+
+.podium-chip__rank {
+  font-family: var(--font-tech);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--metal-light);
+}
+
+.podium-chip__name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.podium-chip__pts {
+  font-family: var(--font-tech);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--doom-emerald-bright);
+}
+
+.winner-greeting {
+  margin: 6px 0 4px;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--metal-shine);
+  text-shadow: 0 0 14px rgba(57, 198, 91, 0.4);
+}
+
+.winner-greeting--lg {
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+.winner-greeting-box {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(57, 198, 91, 0.16), rgba(250, 204, 21, 0.12));
+  border: 1px solid rgba(103, 240, 134, 0.42);
+}
+
+.winner-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  padding: 24px 18px 22px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  border-color: rgba(250, 204, 21, 0.62);
+  background:
+    radial-gradient(circle at 50% 8%, rgba(250, 204, 21, 0.22), transparent 55%),
+    radial-gradient(circle at 50% 95%, rgba(57, 198, 91, 0.22), transparent 58%),
+    rgba(10, 16, 11, 0.97);
+}
+
+.winner-sheet__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.winner-sheet__crest {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  padding: 3px;
+  background: linear-gradient(145deg, #fef08a, #ca8a04 52%, #39c65b);
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.38);
+}
+
+.winner-sheet__crest img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 43% 26%;
+  display: block;
+}
+
+.winner-modal-title {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--metal-shine);
+  letter-spacing: 0.06em;
+}
+
+.winner-trophy-box {
+  width: 100%;
+  padding: 16px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(5, 8, 5, 0.72);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.winner-champ-label {
+  font-family: var(--font-tech);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #fde68a;
+}
+
+.winner-sheet__actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
    Quiz Modal
    ========================================================================== */
 .modal-backdrop {

@@ -256,14 +256,22 @@
           </button>
         </div>
 
+        <div id="winner-banner" class="winner-banner metal-panel hidden" aria-live="polite">
+          <p class="winner-eyebrow">🏆 PROCLAMAZIONE DEL VINCITORE 🏆</p>
+          <div class="winner-crown" aria-hidden="true">👑</div>
+          <h3 id="winner-banner-name" class="winner-name">—</h3>
+          <p id="winner-banner-score" class="winner-score">0 punti • 12 / 12 giorni</p>
+          <div id="winner-banner-podium" class="winner-podium-mini"></div>
+          <p class="winner-greeting">🎄 Auguri di buon natale a tutti xe vedemo al Limena 🎬</p>
+          <button type="button" id="open-winner-screen-btn" class="btn btn--gold btn--sm">
+            Apri Pagina Vincitore
+          </button>
+        </div>
+
         <div class="leaderboard-card metal-panel">
           <div id="leaderboard-list" class="leaderboard-list">
             <p class="empty-state">Caricamento classifica...</p>
           </div>
-        </div>
-
-        <div class="leaderboard-footer metal-panel">
-          <p class="leaderboard-greeting">🎄 Auguri di buon natale a tutti xe vedemo al Limena 🎬</p>
         </div>
       </section>
     </main>
@@ -329,6 +337,44 @@
             Torna al Calendario
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Winner Proclamation Full-Screen Modal -->
+  <div id="winner-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="winner-modal-title">
+    <div class="winner-sheet metal-panel">
+      <button type="button" id="winner-close-btn" class="icon-btn winner-sheet__close" aria-label="Chiudi">
+        &times;
+      </button>
+
+      <div class="winner-sheet__crest">
+        <img src="assets/doom-crest.webp" alt="Stemma Doomsday" />
+      </div>
+
+      <p class="winner-eyebrow">FINE DEL QUIZ • 14–25 DICEMBRE 2026</p>
+      <h2 id="winner-modal-title" class="winner-modal-title">IL SOVRANO DEL MULTIVERSO</h2>
+
+      <div class="winner-trophy-box">
+        <span class="winner-crown winner-crown--lg" aria-hidden="true">👑</span>
+        <span class="winner-champ-label">1° CLASSIFICATO</span>
+        <strong id="winner-modal-name" class="winner-name winner-name--lg">—</strong>
+        <span id="winner-modal-score" class="winner-score">0 punti</span>
+      </div>
+
+      <div id="winner-modal-podium" class="winner-podium-mini"></div>
+
+      <div class="winner-greeting-box">
+        <p class="winner-greeting winner-greeting--lg">🎄 Auguri di buon natale a tutti xe vedemo al Limena 🎬</p>
+      </div>
+
+      <div class="winner-sheet__actions">
+        <button type="button" id="winner-whatsapp-btn" class="btn btn--whatsapp btn--full">
+          Condividi il Vincitore su WhatsApp
+        </button>
+        <button type="button" id="winner-to-leaderboard-btn" class="btn btn--secondary btn--full">
+          Vedi Classifica Completa
+        </button>
       </div>
     </div>
   </div>

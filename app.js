@@ -261,6 +261,18 @@
     refreshLeaderboardBtn: document.getElementById("refresh-leaderboard-btn"),
     leaderboardStatus: document.getElementById("leaderboard-status"),
     leaderboardList: document.getElementById("leaderboard-list"),
+    winnerBanner: document.getElementById("winner-banner"),
+    winnerBannerName: document.getElementById("winner-banner-name"),
+    winnerBannerScore: document.getElementById("winner-banner-score"),
+    winnerBannerPodium: document.getElementById("winner-banner-podium"),
+    openWinnerScreenBtn: document.getElementById("open-winner-screen-btn"),
+    winnerModal: document.getElementById("winner-modal"),
+    winnerCloseBtn: document.getElementById("winner-close-btn"),
+    winnerModalName: document.getElementById("winner-modal-name"),
+    winnerModalScore: document.getElementById("winner-modal-score"),
+    winnerModalPodium: document.getElementById("winner-modal-podium"),
+    winnerWhatsappBtn: document.getElementById("winner-whatsapp-btn"),
+    winnerToLeaderboardBtn: document.getElementById("winner-to-leaderboard-btn"),
     quizModal: document.getElementById("quiz-modal"),
     quizDayBadge: document.getElementById("quiz-day-badge"),
     quizModalTitle: document.getElementById("quiz-modal-title"),
@@ -728,6 +740,98 @@
       item.append(rankEl, infoEl, ptsEl);
       dom.leaderboardList.appendChild(item);
     });
+
+    renderWinnerProclamation();
+  }
+
+  function isQuizFinished() {
+    const lastDayDate = QUESTIONS[QUESTIONS.length - 1].unlockDate;
+    return getTodayLocalISO() >= lastDayDate && state.leaderboard.length > 0;
+  }
+
+  function buildPodiumRunnersUp(container) {
+    if (!container) return;
+    container.innerHTML = "";
+    const runners = [
+      { idx: 1, label: "🥈 2° Posto" },
+      { idx: 2, label: "🥉 3° Posto" }
+    ];
+
+    runners.forEach(({ idx, label }) => {
+      const row = state.leaderboard[idx];
+      if (!row) return;
+      const chip = document.createElement("div");
+      chip.className = "podium-chip";
+
+      const rEl = document.createElement("span");
+      rEl.className = "podium-chip__rank";
+      rEl.textContent = label;
+
+      const nEl = document.createElement("span");
+      nEl.className = "podium-chip__name";
+      nEl.textContent = row.nickname;
+
+      const pEl = document.createElement("span");
+      pEl.className = "podium-chip__pts";
+      pEl.textContent = `${Number(row.total_points) || 0} pt`;
+
+      chip.append(rEl, nEl, pEl);
+      container.appendChild(chip);
+    });
+  }
+
+  function renderWinnerProclamation() {
+    if (!dom.winnerBanner) return;
+
+    if (!isQuizFinished()) {
+      dom.winnerBanner.classList.add("hidden");
+      return;
+    }
+
+    const champion = state.leaderboard[0];
+    const champPts = Number(champion.total_points) || 0;
+    const champDays = getCompletedCountFromRow(champion);
+
+    dom.winnerBannerName.textContent = champion.nickname;
+    dom.winnerBannerScore.textContent = `${champPts} punti • ${champDays} / ${QUESTIONS.length} giorni`;
+    buildPodiumRunnersUp(dom.winnerBannerPodium);
+    dom.winnerBanner.classList.remove("hidden");
+
+    if (dom.winnerModalName && dom.winnerModalScore) {
+      dom.winnerModalName.textContent = champion.nickname;
+      dom.winnerModalScore.textContent = `${champPts} punti • ${champDays} / ${QUESTIONS.length} giorni`;
+      buildPodiumRunnersUp(dom.winnerModalPodium);
+    }
+  }
+
+  function openWinnerModal() {
+    if (!dom.winnerModal || !isQuizFinished()) return;
+    renderWinnerProclamation();
+    dom.winnerModal.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeWinnerModal() {
+    if (!dom.winnerModal) return;
+    dom.winnerModal.classList.add("hidden");
+    document.body.style.overflow = "";
+  }
+
+  function shareWinnerOnWhatsApp() {
+    if (!state.leaderboard.length) {
+      shareOnWhatsApp();
+      return;
+    }
+    const champion = state.leaderboard[0];
+    const currentUrl = window.location.href;
+    const message =
+      `🏆 PROCLAMAZIONE VINCITORE — Road to Avengers: Doomsday\n` +
+      `👑 1° Classificato: ${champion.nickname} con ${Number(champion.total_points) || 0} punti!\n` +
+      `🎄 Auguri di buon natale a tutti xe vedemo al Limena 🎬\n` +
+      `Classifica completa: ${currentUrl}`;
+
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+    window.open(waUrl, "_blank", "noopener,noreferrer");
   }
 
   // =========================================================================
@@ -1065,6 +1169,12 @@
       showToast("Devi rispondere alla domanda prima di chiudere!");
       return;
     }
+    const finishedFinalDay =
+      state.activeQuestion &&
+      state.activeQuestion.unlockDate === QUESTIONS[QUESTIONS.length - 1].unlockDate &&
+      state.activeMode !== "review" &&
+      state.questionAnswered;
+
     clearActiveTimer();
     dom.quizModal.classList.add("hidden");
     document.body.style.overflow = "";
@@ -1072,6 +1182,10 @@
     state.activeMode = null;
     state.shuffledOptionOrder = null;
     state.aiPenaltyTriggered = false;
+
+    if (finishedFinalDay && isQuizFinished()) {
+      openWinnerModal();
+    }
   }
 
   // =========================================================================
@@ -1106,6 +1220,7 @@
 
     renderHeader();
     renderCalendar();
+    renderWinnerProclamation();
 
     if (state.simulatedDate) {
       showToast(`Modalità Test: data simulata ${formatItalianDate(state.simulatedDate, true)}`);
@@ -1235,6 +1350,29 @@
     dom.quizCloseBtn.addEventListener("click", closeQuizModal);
     dom.modalBackBtn.addEventListener("click", closeQuizModal);
 
+    if (dom.openWinnerScreenBtn) {
+      dom.openWinnerScreenBtn.addEventListener("click", openWinnerModal);
+    }
+    if (dom.winnerCloseBtn) {
+      dom.winnerCloseBtn.addEventListener("click", closeWinnerModal);
+    }
+    if (dom.winnerToLeaderboardBtn) {
+      dom.winnerToLeaderboardBtn.addEventListener("click", () => {
+        closeWinnerModal();
+        switchTab("leaderboard");
+      });
+    }
+    if (dom.winnerWhatsappBtn) {
+      dom.winnerWhatsappBtn.addEventListener("click", shareWinnerOnWhatsApp);
+    }
+    if (dom.winnerModal) {
+      dom.winnerModal.addEventListener("click", (e) => {
+        if (e.target === dom.winnerModal) {
+          closeWinnerModal();
+        }
+      });
+    }
+
     dom.quizModal.addEventListener("click", (e) => {
       if (e.target === dom.quizModal) {
         closeQuizModal();
@@ -1242,8 +1380,12 @@
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !dom.quizModal.classList.contains("hidden")) {
-        closeQuizModal();
+      if (e.key === "Escape") {
+        if (dom.winnerModal && !dom.winnerModal.classList.contains("hidden")) {
+          closeWinnerModal();
+        } else if (!dom.quizModal.classList.contains("hidden")) {
+          closeQuizModal();
+        }
       }
     });
 
