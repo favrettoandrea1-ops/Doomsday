@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#070c0a" />
+  <meta name="theme-color" content="#050805" />
+  <link rel="icon" type="image/jpeg" href="assets/doom-crest.jpg" />
   <title>Road to Avengers: Doomsday - Quiz MCU</title>
   <meta
     name="description"
@@ -20,19 +21,20 @@
     content="12 giorni di quiz MCU dal 14 al 25 dicembre 2026 sotto il segno del Dottor Destino. Metti alla prova la tua conoscenza del Multiverso e conquista la vetta della classifica!"
   />
   <meta property="og:url" content="https://favrettoandrea1-ops.github.io/Doomsday/" />
-  <meta property="og:image" content="https://favrettoandrea1-ops.github.io/Doomsday/og-cover.png" />
+  <meta property="og:image" content="https://favrettoandrea1-ops.github.io/Doomsday/assets/doom-hero.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Road to Avengers: Doomsday - Quiz MCU" />
   <meta
     name="twitter:description"
     content="12 giorni di domande MCU verso Avengers: Doomsday. Riuscirai a battere il timer da 20 secondi?"
   />
+  <meta name="twitter:image" content="https://favrettoandrea1-ops.github.io/Doomsday/assets/doom-hero.jpg" />
 
   <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@600;700&display=swap"
     rel="stylesheet"
   />
 
@@ -40,47 +42,65 @@
 </head>
 <body>
   <div class="doom-bg" aria-hidden="true">
+    <div class="doom-bg-photo"></div>
     <div class="doom-glow doom-glow--top"></div>
     <div class="doom-glow doom-glow--bottom"></div>
-    <div class="doom-grid-overlay"></div>
+    <div class="doom-vignette"></div>
   </div>
 
   <!-- Login / Nickname Gate -->
   <section id="auth-screen" class="auth-screen hidden" aria-label="Accesso al Quiz">
     <div class="auth-card metal-panel">
-      <div class="doom-crest" aria-hidden="true">
-        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M32 4L56 16V34C56 47.5 45.5 56.8 32 61C18.5 56.8 8 47.5 8 34V16L32 4Z" stroke="currentColor" stroke-width="2.5" fill="rgba(16,185,129,0.1)"/>
-          <path d="M20 26L28 29L22 33L20 26Z" fill="currentColor"/>
-          <path d="M44 26L36 29L42 33L44 26Z" fill="currentColor"/>
-          <path d="M23 41H41M25 45H39M32 14V22M24 38V48M32 38V49M40 38V48" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <p class="eyebrow">COUNTDOWN DEL MULTIVERSO • 14–25 DIC 2026</p>
-      <h1 class="auth-title">Road to Avengers: <span>Doomsday</span></h1>
-      <p class="auth-subtitle">
-        Inserisci il tuo nome in codice per accedere alle 12 prove del Dottor Destino e registrare il tuo punteggio in classifica.
-      </p>
-
-      <form id="nickname-form" class="nickname-form" novalidate>
-        <label for="nickname-input" class="input-label">Nickname</label>
-        <input
-          id="nickname-input"
-          type="text"
-          maxlength="24"
-          autocomplete="nickname"
-          placeholder="Es. VictorVonDoom"
-          required
+      <div class="auth-hero-strip">
+        <img
+          src="assets/doom-hero.jpg"
+          alt="Dottor Destino avvolto nella nebbia verde smeraldo"
+          class="auth-hero-img"
         />
-        <p id="nickname-error" class="form-error hidden" role="alert"></p>
-        <button type="submit" id="nickname-submit" class="btn btn--primary btn--full">
-          Entra nel Multiverso
-        </button>
-      </form>
+        <div class="auth-hero-fade" aria-hidden="true"></div>
+        <div class="doom-crest-wrap">
+          <img
+            src="assets/doom-crest.jpg"
+            alt="Stemma metallico Dottor Destino"
+            class="doom-crest-img"
+          />
+        </div>
+      </div>
 
-      <div class="rules-mini">
-        <div><strong>Oggi:</strong> 20s timer • 100 pt + fino a 20 pt bonus</div>
-        <div><strong>Recupero:</strong> senza timer • 50 pt fissi</div>
+      <div class="auth-body">
+        <div class="logo-lockup logo-lockup--auth">
+          <span class="studio-tag">ROAD TO • QUIZ MCU</span>
+          <h1 class="metal-wordmark">
+            <span class="metal-wordmark__main">AVENGERS</span>
+            <span class="metal-wordmark__sub">DOOMSDAY</span>
+          </h1>
+        </div>
+
+        <p class="eyebrow auth-dates">COUNTDOWN DEL MULTIVERSO • 14–25 DIC 2026</p>
+        <p class="auth-subtitle">
+          Inserisci il tuo nome in codice per affrontare le 12 prove del Dottor Destino e registrare il tuo punteggio in classifica.
+        </p>
+
+        <form id="nickname-form" class="nickname-form" novalidate>
+          <label for="nickname-input" class="input-label">Nickname</label>
+          <input
+            id="nickname-input"
+            type="text"
+            maxlength="24"
+            autocomplete="nickname"
+            placeholder="Es. VictorVonDoom"
+            required
+          />
+          <p id="nickname-error" class="form-error hidden" role="alert"></p>
+          <button type="submit" id="nickname-submit" class="btn btn--primary btn--full">
+            Entra nel Multiverso
+          </button>
+        </form>
+
+        <div class="rules-mini">
+          <div><strong>Oggi:</strong> 20s timer • 100 pt + fino a 20 pt bonus</div>
+          <div><strong>Recupero:</strong> senza timer • 50 pt fissi</div>
+        </div>
       </div>
     </div>
   </section>
@@ -106,53 +126,64 @@
     </aside>
 
     <header class="top-header metal-panel">
-      <div class="header-brand">
-        <div class="brand-badge" aria-hidden="true">
-          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M18 3L31 10V20C31 27.5 25.3 32.5 18 34.5C10.7 32.5 5 27.5 5 20V10L18 3Z" stroke="currentColor" stroke-width="2" fill="rgba(16,185,129,0.12)"/>
-            <path d="M11.5 15.5L16 17.5L12.5 19.5L11.5 15.5Z" fill="currentColor"/>
-            <path d="M24.5 15.5L20 17.5L23.5 19.5L24.5 15.5Z" fill="currentColor"/>
-            <path d="M13 24H23M18 22V27" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div>
-          <p class="eyebrow">QUIZ MCU • 12 GIORNI</p>
-          <h1 class="app-title">Road to Avengers: <span>Doomsday</span></h1>
-        </div>
-      </div>
-
-      <div class="player-bar">
-        <div class="player-identity">
-          <span class="player-label">Agente</span>
-          <strong id="player-nickname" class="player-name">—</strong>
-        </div>
-        <button type="button" id="change-nickname-btn" class="btn btn--ghost btn--sm" title="Cambia nickname">
-          Cambia
-        </button>
-      </div>
-
-      <div class="stats-strip">
-        <div class="stat-box">
-          <span class="stat-label">Punti Totali</span>
-          <strong id="stat-points" class="stat-value stat-value--emerald">0</strong>
-        </div>
-        <div class="stat-box">
-          <span class="stat-label">Completati</span>
-          <strong id="stat-completed" class="stat-value">0 / 12</strong>
-        </div>
-        <div class="stat-box">
-          <span class="stat-label">Data Odierna</span>
-          <strong id="stat-today" class="stat-value stat-value--metal">—</strong>
+      <!-- Cinematic Doomsday Banner -->
+      <div class="hero-banner">
+        <img
+          src="assets/doom-hero.jpg"
+          alt="Banner Avengers: Doomsday"
+          class="hero-banner__img"
+        />
+        <div class="hero-banner__overlay" aria-hidden="true"></div>
+        <div class="hero-banner__content">
+          <img
+            src="assets/doom-crest.jpg"
+            alt="Stemma Doomsday"
+            class="hero-banner__crest"
+          />
+          <div class="logo-lockup logo-lockup--header">
+            <span class="studio-tag">ROAD TO • QUIZ MCU 12 GIORNI</span>
+            <h1 class="metal-wordmark metal-wordmark--header">
+              <span class="metal-wordmark__main">AVENGERS</span>
+              <span class="metal-wordmark__sub">DOOMSDAY</span>
+            </h1>
+          </div>
         </div>
       </div>
 
-      <div class="progress-wrap" aria-label="Avanzamento calendario">
-        <div class="progress-track">
-          <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+      <div class="header-body">
+        <div class="player-bar">
+          <div class="player-identity">
+            <span class="player-label">Agente</span>
+            <strong id="player-nickname" class="player-name">—</strong>
+          </div>
+          <button type="button" id="change-nickname-btn" class="btn btn--ghost btn--sm" title="Cambia nickname">
+            Cambia
+          </button>
         </div>
-      </div>
 
-      <div id="sync-banner" class="sync-banner hidden" role="status"></div>
+        <div class="stats-strip">
+          <div class="stat-box">
+            <span class="stat-label">Punti Totali</span>
+            <strong id="stat-points" class="stat-value stat-value--emerald">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Completati</span>
+            <strong id="stat-completed" class="stat-value">0 / 12</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Data Odierna</span>
+            <strong id="stat-today" class="stat-value stat-value--metal">—</strong>
+          </div>
+        </div>
+
+        <div class="progress-wrap" aria-label="Avanzamento calendario">
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="sync-banner" class="sync-banner hidden" role="status"></div>
+      </div>
     </header>
 
     <main class="main-content">
