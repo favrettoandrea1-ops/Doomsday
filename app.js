@@ -207,6 +207,7 @@
   const TODAY_BASE_POINTS = 100;
   const TODAY_MAX_SPEED_BONUS = 20;
   const RECOVERY_FIXED_POINTS = 50;
+  const AI_PENALTY_POINTS = 10;
 
   const STORAGE_KEYS = {
     NICKNAME: "doomsday_quiz_nickname",
@@ -221,6 +222,8 @@
     simulatedDate: "", // "" = oggi reale, oppure "YYYY-MM-DD" in Modalità Test
     activeQuestion: null,
     activeMode: null, // "today" | "past" | "review"
+    shuffledOptionOrder: null, // array di indici originali [0..4] mescolati
+    aiPenaltyTriggered: false,
     timerInterval: null,
     timerDeadline: 0,
     questionAnswered: false,
@@ -267,6 +270,7 @@
     timerBarFill: document.getElementById("timer-bar-fill"),
     recoveryBanner: document.getElementById("recovery-banner"),
     reviewBanner: document.getElementById("review-banner"),
+    anticheatBanner: document.getElementById("anticheat-banner"),
     quizQuestionText: document.getElementById("quiz-question-text"),
     quizOptions: document.getElementById("quiz-options"),
     quizFeedback: document.getElementById("quiz-feedback"),
@@ -358,6 +362,10 @@
 
   function getTimerStartKey(unlockDate) {
     return `doomsday_timer_${state.nickname}_${unlockDate}`;
+  }
+
+  function getAiPenaltyKey(unlockDate) {
+    return `doomsday_ai_penalty_${state.nickname}_${unlockDate}`;
   }
 
   // =========================================================================
@@ -711,8 +719,10 @@
   }
 
   // =========================================================================
-  // Logica Quiz & Timer 20s
+  // Logica Quiz, Anti-Cheat & Timer 20s
   // =========================================================================
+  const ANTICHEAT_MESSAGE = "niente AI puttana!!";
+
   function clearActiveTimer() {
     if (state.timerInterval) {
       clearInterval(state.timerInterval);
@@ -720,11 +730,62 @@
     }
   }
 
+  function shuffleIndices(length) {
+    const arr = Array.from({ length }, (_, i) => i);
+    for (let i = arr.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function isQuizActivelyRunning() {
+    return (
+      !dom.quizModal.classList.contains("hidden") &&
+      Boolean(state.activeQuestion) &&
+      (state.activeMode === "today" || state.activeMode === "past") &&
+      !state.questionAnswered
+    );
+  }
+
+  function handleAntiCheatViolation() {
+    if (!isQuizActivelyRunning() || state.aiPenaltyTriggered) return;
+
+    state.aiPenaltyTriggered = true;
+    try {
+      localStorage.setItem(getAiPenaltyKey(state.activeQuestion.unlockDate), "1");
+    } catch {
+      // Ignora
+    }
+    clearActiveTimer();
+    dom.timerContainer.classList.add("hidden");
+
+    if (dom.anticheatBanner) {
+      dom.anticheatBanner.textContent = `🚨 ${ANTICHEAT_MESSAGE} • Penalità AI attiva: solo ${AI_PENALTY_POINTS} punti se la risposta è giusta.`;
+      dom.anticheatBanner.classList.remove("hidden");
+      dom.anticheatBanner.classList.add("anticheat-banner--triggered");
+    }
+
+    showToast(`${ANTICHEAT_MESSAGE} (Penalità AI: max ${AI_PENALTY_POINTS} pt)`);
+  }
+
   function openQuizModal(question, mode) {
     clearActiveTimer();
     state.activeQuestion = question;
     state.activeMode = mode;
     state.questionAnswered = mode === "review";
+    state.aiPenaltyTriggered = false;
+
+    // Mescola le opzioni A-E nelle modalità attive; in review mantiene ordine originale o salvato
+    const hist = state.answersHistory[question.unlockDate];
+    if (mode === "review") {
+      state.shuffledOptionOrder =
+        hist && Array.isArray(hist.optionOrder) && hist.optionOrder.length === question.options.length
+          ? hist.optionOrder
+          : question.options.map((_, i) => i);
+    } else {
+      state.shuffledOptionOrder = shuffleIndices(question.options.length);
+    }
 
     dom.quizDayBadge.textContent = `Giorno ${question.day} • ${formatItalianDate(question.unlockDate)}`;
     dom.quizDayBadge.className =
@@ -742,25 +803,34 @@
         : "Recupero Giorno Passato";
 
     dom.quizQuestionText.textContent = question.question;
+    dom.quizQuestionText.classList.add("quiz-no-copy");
+    dom.quizOptions.classList.add("quiz-no-copy");
 
     // Reset banner/timer/feedback
     dom.timerContainer.classList.add("hidden");
     dom.recoveryBanner.classList.add("hidden");
     dom.reviewBanner.classList.add("hidden");
+    if (dom.anticheatBanner) {
+      dom.anticheatBanner.textContent =
+        "⚠️ Non uscire dall'app o cambiare schermata: scatta la penalità AI (max 10 punti)!";
+      dom.anticheatBanner.classList.add("hidden");
+      dom.anticheatBanner.classList.remove("anticheat-banner--triggered");
+    }
     dom.quizFeedback.classList.add("hidden");
     dom.quizFeedback.classList.remove("quiz-feedback--correct", "quiz-feedback--wrong");
 
-    // Render 5 opzioni A-E
+    // Render 5 opzioni A-E nell'ordine corrente
     dom.quizOptions.innerHTML = "";
-    question.options.forEach((optText, idx) => {
+    state.shuffledOptionOrder.forEach((origIdx, displayIdx) => {
+      const optText = question.options[origIdx];
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "option-btn";
-      btn.dataset.index = String(idx);
+      btn.className = "option-btn quiz-no-copy";
+      btn.dataset.origIndex = String(origIdx);
 
       const letter = document.createElement("span");
       letter.className = "option-letter";
-      letter.textContent = OPTION_LETTERS[idx] || String(idx + 1);
+      letter.textContent = OPTION_LETTERS[displayIdx] || String(displayIdx + 1);
 
       const text = document.createElement("span");
       text.textContent = optText;
@@ -770,7 +840,7 @@
       if (mode === "review") {
         btn.disabled = true;
       } else {
-        btn.addEventListener("click", () => handleAnswerSelection(idx));
+        btn.addEventListener("click", () => handleAnswerSelection(origIdx));
       }
 
       dom.quizOptions.appendChild(btn);
@@ -779,21 +849,34 @@
     if (mode === "review") {
       dom.reviewBanner.classList.remove("hidden");
       dom.quizCloseBtn.disabled = false;
-      const hist = state.answersHistory[question.unlockDate];
       revealResultUI(
         hist ? hist.selectedIndex : null,
         hist ? hist.correct : true,
         hist ? hist.pointsEarned : 0,
         hist ? hist.bonusPoints || 0 : 0,
-        true
+        true,
+        Boolean(hist && hist.isTimeout),
+        Boolean(hist && hist.isCheated)
       );
-    } else if (mode === "past") {
-      dom.recoveryBanner.classList.remove("hidden");
-      dom.quizCloseBtn.disabled = false;
-    } else if (mode === "today") {
-      dom.timerContainer.classList.remove("hidden");
+    } else if (mode === "past" || mode === "today") {
+      const hadPersistedPenalty = localStorage.getItem(getAiPenaltyKey(question.unlockDate)) === "1";
       dom.quizCloseBtn.disabled = true;
-      startTodayTimer(question);
+
+      if (hadPersistedPenalty) {
+        state.aiPenaltyTriggered = true;
+        if (dom.anticheatBanner) {
+          dom.anticheatBanner.textContent = `🚨 ${ANTICHEAT_MESSAGE} • Penalità AI attiva: solo ${AI_PENALTY_POINTS} punti se la risposta è giusta.`;
+          dom.anticheatBanner.classList.remove("hidden");
+          dom.anticheatBanner.classList.add("anticheat-banner--triggered");
+        }
+      } else if (mode === "past") {
+        dom.recoveryBanner.classList.remove("hidden");
+        if (dom.anticheatBanner) dom.anticheatBanner.classList.remove("hidden");
+      } else {
+        dom.timerContainer.classList.remove("hidden");
+        if (dom.anticheatBanner) dom.anticheatBanner.classList.remove("hidden");
+        startTodayTimer(question);
+      }
     }
 
     dom.quizModal.classList.remove("hidden");
@@ -847,14 +930,17 @@
     dom.quizCloseBtn.disabled = false;
 
     const q = state.activeQuestion;
-    const isCorrect = selectedIndex === q.correctIndex;
     const isTimeout = selectedIndex === -1;
+    const isCheated = state.aiPenaltyTriggered;
+    const isCorrect = !isTimeout && selectedIndex === q.correctIndex;
 
     let pointsEarned = 0;
     let bonusPoints = 0;
 
     if (isCorrect) {
-      if (state.activeMode === "today") {
+      if (isCheated) {
+        pointsEarned = AI_PENALTY_POINTS;
+      } else if (state.activeMode === "today") {
         const remainingMs = Math.max(0, state.timerDeadline - Date.now());
         bonusPoints = Math.min(
           TODAY_MAX_SPEED_BONUS,
@@ -866,9 +952,10 @@
       }
     }
 
-    // Pulisce il timestamp temporaneo del timer
+    // Pulisce i dati temporanei del timer e penalità AI per questo giorno
     try {
       localStorage.removeItem(getTimerStartKey(q.unlockDate));
+      localStorage.removeItem(getAiPenaltyKey(q.unlockDate));
     } catch {
       // Ignora
     }
@@ -885,10 +972,13 @@
       pointsEarned,
       bonusPoints,
       mode: state.activeMode,
-      isTimeout
+      isTimeout,
+      isCheated,
+      optionOrder: state.shuffledOptionOrder ? [...state.shuffledOptionOrder] : null
     };
 
-    revealResultUI(selectedIndex, isCorrect, pointsEarned, bonusPoints, false, isTimeout);
+    if (dom.anticheatBanner && !isCheated) dom.anticheatBanner.classList.add("hidden");
+    revealResultUI(selectedIndex, isCorrect, pointsEarned, bonusPoints, false, isTimeout, isCheated);
 
     saveLocalProfile();
     renderHeader();
@@ -904,24 +994,33 @@
     pointsEarned,
     bonusPoints,
     isReview,
-    isTimeout = false
+    isTimeout = false,
+    isCheated = false
   ) {
     const q = state.activeQuestion;
     const buttons = dom.quizOptions.querySelectorAll(".option-btn");
 
-    buttons.forEach((btn, idx) => {
+    buttons.forEach((btn) => {
+      const origIdx = Number(btn.dataset.origIndex);
       btn.disabled = true;
-      if (idx === q.correctIndex) {
+      if (origIdx === q.correctIndex) {
         btn.classList.add("option-btn--correct");
-      } else if (idx === selectedIndex && !isCorrect) {
+      } else if (origIdx === selectedIndex && !isCorrect) {
         btn.classList.add("option-btn--wrong");
       }
     });
 
     dom.quizFeedback.classList.remove("hidden", "quiz-feedback--correct", "quiz-feedback--wrong");
-    dom.quizFeedback.classList.add(isCorrect ? "quiz-feedback--correct" : "quiz-feedback--wrong");
+    dom.quizFeedback.classList.add(isCorrect && !isCheated ? "quiz-feedback--correct" : "quiz-feedback--wrong");
 
-    if (isReview) {
+    if (isCheated) {
+      dom.feedbackVerdict.textContent = isCorrect
+        ? `${ANTICHEAT_MESSAGE} (Penalità AI)`
+        : `${ANTICHEAT_MESSAGE} — Risposta errata`;
+      dom.feedbackPoints.textContent = isCorrect
+        ? `+${pointsEarned} pt (penalità AI)`
+        : "+0 pt (penalità AI)";
+    } else if (isReview) {
       dom.feedbackVerdict.textContent =
         selectedIndex === null
           ? "Risposta corretta evidenziata"
@@ -949,9 +1048,9 @@
   }
 
   function closeQuizModal() {
-    // Impedisce la chiusura durante il timer attivo del giorno per evitare reset
-    if (state.activeMode === "today" && !state.questionAnswered) {
-      showToast("Rispondi prima che scada il timer da 20 secondi!");
+    // Impedisce la chiusura prima della risposta per evitare reset o ricerche esterne
+    if ((state.activeMode === "today" || state.activeMode === "past") && !state.questionAnswered) {
+      showToast("Devi rispondere alla domanda prima di chiudere!");
       return;
     }
     clearActiveTimer();
@@ -959,6 +1058,8 @@
     document.body.style.overflow = "";
     state.activeQuestion = null;
     state.activeMode = null;
+    state.shuffledOptionOrder = null;
+    state.aiPenaltyTriggered = false;
   }
 
   // =========================================================================
@@ -1013,7 +1114,7 @@
       const keysToRemove = [];
       for (let i = 0; i < localStorage.length; i += 1) {
         const key = localStorage.key(i);
-        if (key && key.startsWith("doomsday_timer_")) {
+        if (key && (key.startsWith("doomsday_timer_") || key.startsWith("doomsday_ai_penalty_"))) {
           keysToRemove.push(key);
         }
       }
@@ -1132,6 +1233,27 @@
       if (e.key === "Escape" && !dom.quizModal.classList.contains("hidden")) {
         closeQuizModal();
       }
+    });
+
+    // Anti-cheat: rileva cambio app, cambio scheda o perdita focus durante una domanda attiva
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        handleAntiCheatViolation();
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      handleAntiCheatViolation();
+    });
+
+    // Blocca copia, taglio e menu contestuale (long-press su mobile) nel modal del quiz
+    ["copy", "cut", "contextmenu"].forEach((evtName) => {
+      dom.quizModal.addEventListener(evtName, (e) => {
+        if (!dom.quizModal.classList.contains("hidden")) {
+          e.preventDefault();
+          showToast("Copia disabilitata durante il quiz!");
+        }
+      });
     });
   }
 
