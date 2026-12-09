@@ -218,6 +218,7 @@
     totalPoints: 0,
     completedDays: [], // array di unlockDate ("YYYY-MM-DD")
     answersHistory: {}, // { [unlockDate]: { selectedIndex, correct, pointsEarned, mode } }
+    simulatedDate: "", // "" = oggi reale, oppure "YYYY-MM-DD" in Modalità Test
     activeQuestion: null,
     activeMode: null, // "today" | "past" | "review"
     timerInterval: null,
@@ -236,6 +237,8 @@
   const dom = {
     authScreen: document.getElementById("auth-screen"),
     appShell: document.getElementById("app-shell"),
+    testDateSelect: document.getElementById("test-date-select"),
+    testResetBtn: document.getElementById("test-reset-btn"),
     nicknameForm: document.getElementById("nickname-form"),
     nicknameInput: document.getElementById("nickname-input"),
     nicknameError: document.getElementById("nickname-error"),
@@ -279,6 +282,9 @@
   // Utility Date & Formattazione
   // =========================================================================
   function getTodayLocalISO() {
+    if (state.simulatedDate) {
+      return state.simulatedDate;
+    }
     const now = new Date();
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, "0");
@@ -566,7 +572,9 @@
     dom.playerNickname.textContent = state.nickname;
     dom.statPoints.textContent = String(state.totalPoints);
     dom.statCompleted.textContent = `${completedCount} / ${QUESTIONS.length}`;
-    dom.statToday.textContent = formatItalianDate(today, false);
+    dom.statToday.textContent = state.simulatedDate
+      ? `${formatItalianDate(today, false)} (Test)`
+      : formatItalianDate(today, false);
     dom.progressFill.style.width = `${progressPct}%`;
   }
 
@@ -971,6 +979,64 @@
   }
 
   // =========================================================================
+  // Modalità Test (Simulazione Data & Reset Locale)
+  // =========================================================================
+  function handleTestDateChange(selectedDate) {
+    state.simulatedDate = selectedDate || "";
+
+    if (!dom.quizModal.classList.contains("hidden")) {
+      clearActiveTimer();
+      state.questionAnswered = true;
+      dom.quizCloseBtn.disabled = false;
+      closeQuizModal();
+    }
+
+    renderHeader();
+    renderCalendar();
+
+    if (state.simulatedDate) {
+      showToast(`Modalità Test: data simulata ${formatItalianDate(state.simulatedDate, true)}`);
+    } else {
+      showToast("Modalità Test: ripristinata la data odierna reale");
+    }
+  }
+
+  function handleTestReset() {
+    clearActiveTimer();
+    if (!dom.quizModal.classList.contains("hidden")) {
+      state.questionAnswered = true;
+      dom.quizCloseBtn.disabled = false;
+      closeQuizModal();
+    }
+
+    try {
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith("doomsday_timer_")) {
+          keysToRemove.push(key);
+        }
+      }
+      keysToRemove.forEach((k) => localStorage.removeItem(k));
+      localStorage.removeItem(STORAGE_KEYS.PROFILES);
+    } catch {
+      // Ignora errori storage
+    }
+
+    state.totalPoints = 0;
+    state.completedDays = [];
+    state.answersHistory = {};
+
+    saveLocalProfile();
+    renderHeader();
+    renderCalendar();
+    if (!state.supabaseReady) {
+      fetchLeaderboard();
+    }
+    showToast("Dati locali e punteggio di test azzerati!");
+  }
+
+  // =========================================================================
   // Navigazione & Event Listeners
   // =========================================================================
   function switchTab(tabName) {
@@ -1023,6 +1089,16 @@
   }
 
   function bindEvents() {
+    if (dom.testDateSelect) {
+      dom.testDateSelect.addEventListener("change", (e) => {
+        handleTestDateChange(e.target.value);
+      });
+    }
+
+    if (dom.testResetBtn) {
+      dom.testResetBtn.addEventListener("click", handleTestReset);
+    }
+
     dom.nicknameForm.addEventListener("submit", (e) => {
       e.preventDefault();
       enterAppWithNickname(dom.nicknameInput.value);
