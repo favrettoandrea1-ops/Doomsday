@@ -84,6 +84,7 @@
             placeholder="Es. VictorVonDoom"
             required
           />
+          <p class="input-hint">⚠️ Scegli bene il tuo nome: una volta confermato non potrai più cambiarlo su questo dispositivo.</p>
           <p id="nickname-error" class="form-error hidden" role="alert"></p>
           <button type="submit" id="nickname-submit" class="btn btn--primary btn--full">
             Entra nel Multiverso
@@ -174,9 +175,7 @@
             <span class="player-label">Agente</span>
             <strong id="player-nickname" class="player-name">—</strong>
           </div>
-          <button type="button" id="change-nickname-btn" class="btn btn--ghost btn--sm" title="Cambia nickname">
-            Cambia
-          </button>
+          <span class="player-lock-badge" title="Profilo bloccato su questo dispositivo">🔒 Profilo attivo</span>
         </div>
 
         <div class="stats-strip">

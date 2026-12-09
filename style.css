@@ -566,6 +566,13 @@ h3 {
   box-shadow: 0 0 0 3px rgba(57, 198, 91, 0.22);
 }
 
+.input-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #fde68a;
+  line-height: 1.35;
+}
+
 .form-error {
   margin: 0;
   font-size: 0.84rem;
@@ -723,6 +730,20 @@ h3 {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.player-lock-badge {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-tech);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--doom-emerald-bright);
+  background: rgba(107, 196, 77, 0.12);
+  border: 1px solid rgba(180, 240, 125, 0.28);
 }
 
 .stats-strip {

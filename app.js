@@ -252,7 +252,6 @@
     nicknameError: document.getElementById("nickname-error"),
     nicknameSubmit: document.getElementById("nickname-submit"),
     playerNickname: document.getElementById("player-nickname"),
-    changeNicknameBtn: document.getElementById("change-nickname-btn"),
     statPoints: document.getElementById("stat-points"),
     statCompleted: document.getElementById("stat-completed"),
     statToday: document.getElementById("stat-today"),
@@ -487,13 +486,8 @@
     return normalizeCompletedDays(row.completed_days).length;
   }
 
-  async function syncPlayerOnLogin(nickname) {
+  async function syncPlayerOnLogin(nickname, isReturningDeviceSession = false) {
     const localData = loadLocalProfile(nickname);
-
-    state.nickname = nickname;
-    state.totalPoints = localData ? Number(localData.total_points) || 0 : 0;
-    state.completedDays = localData ? normalizeCompletedDays(localData.completed_days) : [];
-    state.answersHistory = (localData && localData.answers_history) || {};
 
     if (state.supabaseReady) {
       try {
@@ -506,18 +500,39 @@
         if (error) {
           console.warn("Errore lettura profilo Supabase:", error.message);
         } else if (data) {
+          // Blocca il furto di nickname già creato da un altro dispositivo
+          if (!isReturningDeviceSession && !localData) {
+            return {
+              ok: false,
+              error: "Questo nickname è già stato scelto da un altro giocatore! Inserisci un altro nome."
+            };
+          }
+          state.nickname = nickname;
           const remoteDays = normalizeCompletedDays(data.completed_days);
-          state.completedDays = Array.from(new Set([...state.completedDays, ...remoteDays]));
-          state.totalPoints = Math.max(state.totalPoints, Number(data.total_points) || 0);
-        } else {
-          await upsertScoreToSupabase();
+          state.completedDays = Array.from(
+            new Set([...(localData ? normalizeCompletedDays(localData.completed_days) : []), ...remoteDays])
+          );
+          state.totalPoints = Math.max(
+            localData ? Number(localData.total_points) || 0 : 0,
+            Number(data.total_points) || 0
+          );
+          state.answersHistory = (localData && localData.answers_history) || {};
+          saveLocalProfile();
+          return { ok: true };
         }
       } catch (err) {
         console.warn("Errore sincronizzazione iniziale Supabase:", err);
       }
     }
 
+    state.nickname = nickname;
+    state.totalPoints = localData ? Number(localData.total_points) || 0 : 0;
+    state.completedDays = localData ? normalizeCompletedDays(localData.completed_days) : [];
+    state.answersHistory = (localData && localData.answers_history) || {};
+
+    await upsertScoreToSupabase();
     saveLocalProfile();
+    return { ok: true };
   }
 
   async function upsertScoreToSupabase() {
@@ -1387,7 +1402,7 @@
     dom.nicknameInput.focus();
   }
 
-  async function enterAppWithNickname(rawNickname) {
+  async function enterAppWithNickname(rawNickname, isReturningDeviceSession = false) {
     const cleaned = rawNickname.trim();
     if (cleaned.length < 2 || cleaned.length > 24) {
       dom.nicknameError.textContent = "Inserisci un nickname tra 2 e 24 caratteri.";
@@ -1399,10 +1414,16 @@
     dom.nicknameSubmit.disabled = true;
     dom.nicknameSubmit.textContent = "Accesso in corso...";
 
-    await syncPlayerOnLogin(cleaned);
+    const result = await syncPlayerOnLogin(cleaned, isReturningDeviceSession);
 
     dom.nicknameSubmit.disabled = false;
     dom.nicknameSubmit.textContent = "Entra nel Multiverso";
+
+    if (!result.ok) {
+      dom.nicknameError.textContent = result.error;
+      dom.nicknameError.classList.remove("hidden");
+      return;
+    }
 
     dom.authScreen.classList.add("hidden");
     dom.appShell.classList.remove("hidden");
@@ -1427,11 +1448,7 @@
 
     dom.nicknameForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      enterAppWithNickname(dom.nicknameInput.value);
-    });
-
-    dom.changeNicknameBtn.addEventListener("click", () => {
-      showAuthScreen(state.nickname);
+      enterAppWithNickname(dom.nicknameInput.value, false);
     });
 
     dom.tabBtns.forEach((btn) => {
@@ -1518,7 +1535,7 @@
 
     const savedNickname = (localStorage.getItem(STORAGE_KEYS.NICKNAME) || "").trim();
     if (savedNickname.length >= 2) {
-      await enterAppWithNickname(savedNickname);
+      await enterAppWithNickname(savedNickname, true);
     } else {
       showAuthScreen("");
     }
