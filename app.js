@@ -827,7 +827,7 @@
     const message =
       `🏆 PROCLAMAZIONE VINCITORE — Road to Avengers: Doomsday\n` +
       `👑 1° Classificato: ${champion.nickname} con ${Number(champion.total_points) || 0} punti!\n` +
-      `🎄 Auguri di buon natale a tutti xe vedemo al Limena 🎬\n` +
+      `🎄 Auguri di buon natale a tutti xe vedemo a Limena 🎬\n` +
       `Classifica completa: ${currentUrl}`;
 
     const waUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
