@@ -104,11 +104,11 @@ body {
 .doom-bg-photo {
   position: absolute;
   inset: 0;
-  background-image: url("assets/doom-hero.jpg");
+  background-image: url("assets/doom-hero.webp");
   background-size: cover;
-  background-position: 28% center;
-  opacity: 0.24;
-  filter: saturate(0.95) contrast(1.08);
+  background-position: center 15%;
+  opacity: 0.16;
+  filter: blur(2px) saturate(0.85) contrast(1.08);
 }
 
 .doom-glow {
@@ -464,25 +464,29 @@ h3 {
 
 .auth-hero-strip {
   position: relative;
-  height: 170px;
+  aspect-ratio: 16 / 9;
+  min-height: 205px;
   overflow: hidden;
-  border-bottom: 1px solid rgba(103, 240, 134, 0.24);
+  border-bottom: 1px solid rgba(103, 240, 134, 0.28);
+  background: #050705;
 }
 
 .auth-hero-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 32% 18%;
-  filter: contrast(1.06) brightness(0.92);
+  object-position: center 12%;
+  display: block;
+  filter: contrast(1.04) saturate(1.06);
 }
 
 .auth-hero-fade {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(5, 8, 5, 0.18) 0%, rgba(11, 17, 12, 0.65) 68%, rgba(13, 20, 14, 1) 100%),
-    radial-gradient(circle at 35% 40%, rgba(57, 198, 91, 0.16), transparent 65%);
+    radial-gradient(ellipse at 50% 42%, transparent 52%, rgba(5, 10, 6, 0.72) 100%),
+    linear-gradient(180deg, rgba(16, 46, 20, 0.14) 0%, transparent 32%, rgba(13, 20, 14, 0.55) 78%, rgba(13, 20, 14, 1) 100%);
 }
 
 .doom-crest-wrap {
@@ -607,50 +611,61 @@ h3 {
 
 .hero-banner {
   position: relative;
-  min-height: 152px;
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
   overflow: hidden;
   border-bottom: 1px solid rgba(103, 240, 134, 0.26);
+  background: #080d09;
+}
+
+.hero-banner__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 360px;
+  overflow: hidden;
 }
 
 .hero-banner__img {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 26% 20%;
-  filter: contrast(1.06) brightness(0.88);
+  object-position: center 12%;
+  display: block;
+  filter: contrast(1.04) saturate(1.06);
 }
 
 .hero-banner__overlay {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(5, 8, 5, 0.25) 0%, rgba(7, 12, 8, 0.65) 45%, rgba(7, 12, 8, 0.92) 100%),
-    linear-gradient(180deg, rgba(5, 8, 5, 0.15) 0%, rgba(12, 18, 13, 0.95) 100%);
+    radial-gradient(ellipse at 50% 42%, transparent 55%, rgba(5, 11, 6, 0.72) 100%),
+    linear-gradient(180deg, rgba(20, 56, 26, 0.12) 0%, transparent 35%, rgba(11, 17, 12, 0.55) 78%, rgba(12, 18, 13, 1) 100%);
 }
 
 .hero-banner__content {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   width: 100%;
-  padding: 16px;
+  margin-top: -28px;
+  padding: 0 16px 14px;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 12px;
 }
 
 .hero-banner__crest {
-  width: 52px;
-  height: 52px;
+  width: 54px;
+  height: 54px;
   flex-shrink: 0;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid rgba(198, 212, 203, 0.55);
-  box-shadow: 0 0 16px rgba(57, 198, 91, 0.4);
+  border: 2px solid rgba(198, 212, 203, 0.6);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.8),
+    0 0 18px rgba(57, 198, 91, 0.45);
 }
 
 .header-body {
@@ -1438,16 +1453,13 @@ h3 {
    Responsive Breakpoints (Mobile-First -> Tablet/Desktop)
    ========================================================================== */
 @media (min-width: 520px) {
-  .hero-banner {
-    min-height: 175px;
-  }
-
   .hero-banner__content {
-    padding: 20px 22px;
+    margin-top: -34px;
+    padding: 0 22px 16px;
   }
 
   .metal-wordmark--header .metal-wordmark__main {
-    font-size: 2.6rem;
+    font-size: 2.55rem;
   }
 
   .metal-wordmark--header .metal-wordmark__sub {
@@ -1471,10 +1483,6 @@ h3 {
 @media (min-width: 720px) {
   .app-shell {
     padding: 22px 18px 48px;
-  }
-
-  .hero-banner {
-    min-height: 196px;
   }
 
   .hero-banner__crest {
